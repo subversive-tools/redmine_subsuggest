@@ -21,7 +21,8 @@ class SubsuggestHook < Redmine::Hook::ViewListener
       enable_smart_linker: settings['enable_smart_linker'] != '0',
       smart_linker_trigger: settings['smart_linker_trigger'].presence || '>>',
       login_required: Setting.login_required?,
-      logged_in: User.current.logged?
+      logged_in: User.current.logged?,
+      api_key: (Setting.rest_api_enabled? && User.current.logged? ? User.current.api_key : nil)
     }
 
     formatting = Setting.text_formatting.to_s

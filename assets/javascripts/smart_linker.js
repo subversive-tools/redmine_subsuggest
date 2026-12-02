@@ -1192,7 +1192,7 @@
     }
     if (!projIdForMembers) { cb(); return; }
 
-    loadJSON('/users/auto_complete.json?term=&project_id=' + projIdForMembers,
+    loadJSON('/users/auto_complete?term=&project_id=' + projIdForMembers,
       function (data) {
         cache.members[pid] = (Array.isArray(data) ? data : []).map(function (u) {
           return { id: u.id, name: u.value || u.name || '', login: u.login || '' };
@@ -2312,9 +2312,18 @@
 
   /* ── AJAX ── */
   function loadJSON(url, ok, err) {
+    var isApiJson = /\.json(\?|$)/.test(url);
+    if (isApiJson && config.login_required && !config.api_key) {
+      if (err) err(new Error('REST API key unavailable'));
+      return;
+    }
+    var headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+    if (isApiJson && config.api_key) {
+      headers['X-Redmine-API-Key'] = config.api_key;
+    }
     fetch(url, {
       credentials: 'same-origin',
-      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+      headers: headers
     }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();

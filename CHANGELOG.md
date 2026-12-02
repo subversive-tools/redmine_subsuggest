@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.5.3] - 2026-12-02
+
+### Fixed
+- **Authenticate `.json` REST API calls for logged-in users (`X-Redmine-API-Key`)**: Redmine's `ApplicationController#find_current_user` skips cookie session authentication whenever `params[:format] == 'json'` (`api_request?`), treating browser `fetch('/*.json')` requests without an API key as `anonymous` and returning `401 Unauthorized` (`WWW-Authenticate: Basic`) when `login_required` is active (e.g. on pages with dashboard modal textareas). `SubsuggestHook` now provides the current user's API key when `Setting.rest_api_enabled?` is active, `loadJSON` sends `X-Redmine-API-Key` on `.json` endpoints (also unlocking private projects/issues/wikis in Smart Linker), and `/users/auto_complete` is called without `.json` so session authentication applies.
+
 ## [0.5.2] - 2026-12-02
 
 ### Fixed
