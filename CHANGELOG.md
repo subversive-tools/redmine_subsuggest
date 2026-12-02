@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.5.2] - 2026-12-02
+
+### Fixed
+- **Prevent HTTP Basic Auth prompt on login page (`login_required`)**: Skip injecting Subsuggest assets on `AccountController` pages and for unauthenticated visitors when `Setting.login_required?` is enabled, and defer the `/projects.json` cache prefetch until an editable textarea is actually present on the page. Previously, prefetching `/projects.json` on `/login` triggered a `401 Unauthorized` (`WWW-Authenticate: Basic`) response and a native browser login dialog.
+
 ## [0.5.1] - 2026-06-14
 
 ### Changed

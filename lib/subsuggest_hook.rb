@@ -5,6 +5,10 @@ class SubsuggestHook < Redmine::Hook::ViewListener
   JS_FILES  = %w[macro_autocomplete.js smart_linker.js].freeze
 
   def view_layouts_base_html_head(context = {})
+    controller = context[:controller]
+    return '' if defined?(AccountController) && controller.is_a?(AccountController)
+    return '' if Setting.login_required? && !User.current.logged?
+
     macros  = collect_macros
     css     = CSS_FILES.filter_map { |f| read_asset('stylesheets', f) }.join("\n")
     js_code = JS_FILES.filter_map  { |f| read_asset('javascripts',  f) }.join("\n")
@@ -15,7 +19,9 @@ class SubsuggestHook < Redmine::Hook::ViewListener
       enable_macros: settings['enable_macros'] != '0',
       enable_mentions: settings['enable_mentions'] != '0',
       enable_smart_linker: settings['enable_smart_linker'] != '0',
-      smart_linker_trigger: settings['smart_linker_trigger'].presence || '>>'
+      smart_linker_trigger: settings['smart_linker_trigger'].presence || '>>',
+      login_required: Setting.login_required?,
+      logged_in: User.current.logged?
     }
 
     formatting = Setting.text_formatting.to_s

@@ -15,7 +15,7 @@ Redmine::Plugin.register :redmine_subsuggest do
   name        'Subsuggest'
   author      'Stefan Mischke'
   description 'Enables quick access to Redmine objects and macros via trigger characters, contextual autocomplete, and an inline selection menu in any text field.'
-  version     '0.5.1'
+  version     '0.5.2'
   url         'https://github.com/subversive-tools/redmine_subsuggest'
   author_url  'https://github.com/modoq'
 

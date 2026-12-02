@@ -28,6 +28,10 @@
     return;
   }
 
+  if (config.login_required && config.logged_in === false) {
+    return;
+  }
+
   function escapeRegExp(string) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
@@ -2269,9 +2273,25 @@
   /* ════════════════════════════════════════════════════════════════════════
    * Textareas anbinden
    * ════════════════════════════════════════════════════════════════════════ */
+  var projectsPrefetchScheduled = false;
+
+  function scheduleProjectsPrefetch() {
+    if (cache.projects || projectsPrefetchScheduled) return;
+    if (document.getElementById('login-form') || (document.body && document.body.classList.contains('controller-account'))) {
+      return;
+    }
+    projectsPrefetchScheduled = true;
+    setTimeout(function () {
+      if (!cache.projects) {
+        loadJSON('/projects.json?limit=100', function (d) { cache.projects = d.projects || []; });
+      }
+    }, 1500);
+  }
+
   function bindTa(ta) {
     if (ta._slBound) return;
     ta._slBound = true;
+    scheduleProjectsPrefetch();
     ta.addEventListener('input',   onTaInput);
     ta.addEventListener('keydown', onTaKeydown);
     ta.addEventListener('scroll',  function () { if (st !== 'closed') posPanel(this); });
@@ -2642,6 +2662,10 @@
 
   /* ── Init ── */
   function init() {
+    if (document.getElementById('login-form') || (document.body && document.body.classList.contains('controller-account'))) {
+      return;
+    }
+
     translateSubpages();
     scrapeMainMenu();
     buildPanel();
@@ -2651,12 +2675,6 @@
       mouseX = e.clientX;
       mouseY = e.clientY;
     });
-
-    setTimeout(function () {
-      if (!cache.projects) {
-        loadJSON('/projects.json?limit=100', function (d) { cache.projects = d.projects || []; });
-      }
-    }, 1500);
 
     new MutationObserver(function (muts) {
       muts.forEach(function (m) {
